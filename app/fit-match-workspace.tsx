@@ -306,7 +306,7 @@ export default function FitMatchWorkspace() {
 
         <div className="mx-auto w-full max-w-[1280px] px-5 pb-28 pt-6 sm:px-6">
           <h1 className="sr-only">모임 신청자 적합도 검토</h1>
-          <section className="grid gap-4 pb-6 lg:grid-cols-[minmax(0,1fr)_390px]">
+          <section className="pb-6">
             <div className="rounded-[32px] bg-[#f6f6f3] p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="rounded-full bg-white px-4 py-2 text-sm font-bold text-[#e60023]">
@@ -318,7 +318,7 @@ export default function FitMatchWorkspace() {
               </div>
               <p className="mt-6 max-w-3xl text-[28px] font-bold leading-tight tracking-[-1.2px] text-black">
                 정원은 5명입니다. 후보자 5명의 프로필과 답변을 함께 보고,
-                누가 이 모임에 자연스럽게 섞일지 확인합니다.
+                누가 이 모임에 자연스럽게 어울릴지 확인합니다.
               </p>
               <p className="mt-4 max-w-2xl text-base leading-7 text-[#33332e]">
                 아래 모임 프로필을 바꾸면 평가 기준도 함께 바뀝니다. 목적,
@@ -332,7 +332,6 @@ export default function FitMatchWorkspace() {
                 <Pill>운영 리스크</Pill>
               </div>
             </div>
-            <MeetupSummary />
           </section>
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)]">
@@ -595,37 +594,6 @@ function FloatingEvaluateButton({
           </button>
         </div>
       </div>
-    </div>
-  );
-}
-
-function MeetupSummary() {
-  return (
-    <div className="rounded-[32px] bg-[#262622] p-6 text-white">
-      <p className="text-sm font-bold text-white/70">검토 흐름</p>
-      <div className="mt-6 space-y-5">
-        <SummaryRow label="1" value="모임 기준 정리" />
-        <SummaryRow label="2" value="후보자 5명 입력" />
-        <SummaryRow label="3" value="5명 적합도 비교" />
-        <SummaryRow label="4" value="추가 질문 확인" />
-      </div>
-      <div className="mt-6 rounded-2xl bg-white/10 p-4 text-sm leading-6 text-white">
-        한 가지 주제에 고정하지 않고, 입력한 모임 프로필과 후보자 답변의
-        맞물림을 기준으로 봅니다.
-      </div>
-    </div>
-  );
-}
-
-function SummaryRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-start justify-between gap-4 border-b border-[#dadad3] pb-4 last:border-0 last:pb-0">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-black">
-        {label}
-      </span>
-      <span className="max-w-56 text-right text-base font-bold leading-6 text-white">
-        {value}
-      </span>
     </div>
   );
 }
