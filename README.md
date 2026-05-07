@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fit Match
 
-## Getting Started
+Fit Match는 모임 호스트가 신청자를 더 잘 이해하고, 모임의 성격에 맞는 참여자를 선별할 수 있도록 돕는 LLM 기반 적합도 분석 도구입니다.
 
-First, run the development server:
+호스트는 모임의 목적, 진행 방식, 선호하는 참여자 성향, 지켜야 할 규칙을 입력합니다. 이후 최대 5명의 신청자에 대해 직업, 자기소개, 평상시 가치관, 선호 활동, 질문지 답변을 함께 분석해 `적합` 또는 `우려`로 판정합니다.
+
+## 왜 만들었나요?
+
+소규모 모임은 참여자 한 명의 태도와 기대치가 전체 분위기에 큰 영향을 줍니다. 하지만 신청서만으로는 이 사람이 모임의 목적을 이해했는지, 진행 방식에 맞는지, 호스트가 미리 확인해야 할 지점이 무엇인지 판단하기 어렵습니다.
+
+Fit Match는 단순히 점수를 매기는 도구가 아니라, 호스트가 더 좋은 질문을 하고 더 신중하게 모임을 구성할 수 있도록 돕는 검토 파트너를 목표로 합니다.
+
+## 주요 기능
+
+- 모임 프로필 기반 신청자 분석
+- 최대 5명까지 후보자 일괄 검토
+- `적합`/`우려` 2단계 판정
+- 후보자별 어울리는 신호, 우려 포인트, 추가 질문 생성
+- 추천 후보 기준의 예상 모임 분위기와 진행 흐름 분석
+- 성비가 모임 운영에 줄 수 있는 영향 참고 분석
+- OpenAI `gpt-5.4-mini` 기반 LLM 판정
+- LLM 호출 실패 시 로컬 휴리스틱으로 대체하지 않고 오류 표시
+
+## 판단 방식
+
+LLM에는 아래 비중에 가깝게 후보자를 보도록 지시합니다.
+
+| 평가 요소 | 비중 |
+| --- | --- |
+| 질문지 답변 | 40% |
+| 후보자 프로필 | 40% |
+| profileSimilarity | 20% |
+
+후보자 프로필 안에서는 자기소개를 가장 중요하게 봅니다.
+
+| 후보자 프로필 항목 | 비중 |
+| --- | --- |
+| 자기소개 | 20% |
+| 평상시 가치관 | 10% |
+| 선호 활동 | 7% |
+| 직업 | 3% |
+
+`profileSimilarity`는 모임 프로필과 후보자의 가치관/선호 활동 텍스트를 cosine similarity로 비교한 보조 신호입니다. 최종 판정을 대신하지 않고, LLM이 답변과 프로필의 일관성을 참고하는 데 사용합니다.
+
+## 판정 결과
+
+결과 화면에서는 숫자 점수를 보여주지 않습니다. 대신 호스트가 바로 이해할 수 있도록 `적합` 또는 `우려`로만 표시합니다.
+
+- `적합`: 모임 목적, 진행 방식, 규칙과 대체로 잘 맞는 후보
+- `우려`: 참여 전에 확인해야 할 불일치, 리스크, 답변 부족, 규칙 충돌 가능성이 있는 후보
+
+`우려` 판정에서는 단순히 부정적으로 말하지 않고, 어떤 답변이나 프로필에서 우려가 생겼는지와 호스트가 다음으로 확인해야 할 질문을 함께 제안합니다.
+
+## 성별 데이터 사용 원칙
+
+성별은 후보자 데이터로 기록하고 결과 화면에 표시하지만, 개인의 `적합`/`우려` 판정, 추천 여부, cosine similarity, LLM 판단 근거에는 사용하지 않습니다.
+
+추천 후보의 성비는 모임의 예상 분위기와 운영 메모를 점검하는 참고 정보로만 사용합니다. 성비만으로 성격, 대화량, 취향을 추정하지 않고, 실제 답변과 모임 규칙 준수 의사를 우선합니다.
+
+## 기술 스택
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- OpenAI Responses API
+- `gpt-5.4-mini`
+
+## 실행
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+[http://localhost:3000](http://localhost:3000)에서 확인할 수 있습니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## LLM 설정
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`.env.local`에 OpenAI API 키를 설정하면 `/api/evaluate` 라우트가 실제 LLM으로 후보자를 판정합니다.
 
-## Learn More
+```bash
+OPENAI_API_KEY=your_api_key
+OPENAI_MODEL=gpt-5.4-mini
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+API 키가 없거나 LLM 호출에 실패하면 로컬 휴리스틱으로 대체하지 않고 오류를 표시합니다. 키를 추가하거나 바꾼 뒤에는 개발 서버를 재시작해야 합니다. 화면 상단의 상태 배지가 `LLM 준비됨`으로 바뀌면 실제 OpenAI 모델로 판정합니다.
